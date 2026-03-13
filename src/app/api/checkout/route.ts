@@ -1,0 +1,51 @@
+import { NextRequest, NextResponse } from 'next/server'
+import Stripe from 'stripe'
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2025-12-18.acacia' })
+
+export async function POST(req: NextRequest) {
+  try {
+    const { items, mode_livraison } = await req.json()
+    const fraisLivraison = parseFloat(process.env.NEXT_PUBLIC_FRAIS_LIVRAISON || '5.90')
+
+    const line_items: Stripe.Checkout.SessionCreateParams.LineItem[] = items.map((item: { produit: { nom: string; prix: number; couleur: string }; taille: string; quantite: number }) => ({
+      price_data: {
+        currency: 'eur',
+        product_data: {
+          name: `${item.produit.nom} — Taille ${item.taille}`,
+          description: `Couleur: ${item.produit.couleur}`,
+        },
+        unit_amount: Math.round(item.produit.prix * 100),
+      },
+      quantity: item.quantite,
+    }))
+
+    if (mode_livraison === 'livraison') {
+      line_items.push({
+        price_data: {
+          currency: 'eur',
+          product_data: { name: 'Livraison à domicile' },
+          unit_amount: Math.round(fraisLivraison * 100),
+        },
+        quantity: 1,
+      })
+    }
+
+    const origin = req.headers.get('origin') || 'http://localhost:3004'
+
+    const session = await stripe.checkout.sessions.create({
+      payment_method_types: ['card'],
+      line_items,
+      mode: 'payment',
+      success_url: `${origin}/commande/succes?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}/panier`,
+      shipping_address_collection: mode_livraison === 'livraison' ? { allowed_countries: ['FR', 'RE'] } : undefined,
+      metadata: { mode_livraison },
+    })
+
+    return NextResponse.json({ url: session.url })
+  } catch (err) {
+    console.error('Stripe checkout error:', err)
+    return NextResponse.json({ error: 'Erreur paiement' }, { status: 500 })
+  }
+}

@@ -1,65 +1,103 @@
-import Image from "next/image";
+'use client'
 
-export default function Home() {
+import Navbar from '@/components/Navbar'
+import ProductCard from '@/components/ProductCard'
+import Image from 'next/image'
+import { PRODUITS_MOCK } from '@/lib/produits-mock'
+import { useState } from 'react'
+
+const CATEGORIES = [
+  { key: '', label: 'Tout', icon: 'fa-th' },
+  { key: 'classique', label: 'Classiques', icon: 'fa-star' },
+  { key: 'edition-limitee', label: 'Éditions limitées', icon: 'fa-gem' },
+  { key: 'tropical', label: 'Tropical', icon: 'fa-leaf' },
+]
+
+export default function HomePage() {
+  const [categorie, setCategorie] = useState('')
+  const produits = PRODUITS_MOCK.filter(p => p.actif && (!categorie || p.categorie === categorie))
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
+    <>
+      <Navbar />
+
+      {/* Hero */}
+      <section className="relative min-h-[100vh] flex items-center justify-center overflow-hidden bg-white">
         <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
+          src="/images/reunion-flag.png"
+          alt="La Réunion"
+          fill
+          className="object-contain opacity-15"
           priority
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+        <div className="relative z-10 text-center px-6 max-w-3xl">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-amber-500/30 bg-amber-500/10 mb-8">
+            <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+            <span className="text-amber-600 text-xs font-semibold uppercase tracking-widest">Créations réunionnaises</span>
+          </div>
+          <h1 className="text-5xl sm:text-7xl font-black text-stone-900 leading-[0.95] mb-6">
+            KAF&apos;ART<br />
+            <span className="bg-gradient-to-r from-amber-500 to-orange-500 bg-clip-text text-transparent">KREATION</span>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-lg text-stone-500 max-w-xl mx-auto mb-10">
+            T-shirts uniques, sérigraphie artisanale, inspirés de La Réunion.
+            Chaque pièce raconte une histoire.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
+          <a href="#boutique" className="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold rounded-2xl shadow-2xl shadow-amber-500/30 hover:shadow-amber-500/50 hover:scale-105 transition-all">
+            <i className="fas fa-shopping-bag"></i>
+            Voir la collection
           </a>
         </div>
-      </main>
-    </div>
-  );
+      </section>
+
+      {/* Boutique */}
+      <section id="boutique" className="max-w-7xl mx-auto px-6 py-20">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-black text-stone-800">La Collection</h2>
+          <p className="text-stone-500 mt-2">Trouvez le t-shirt qui vous ressemble</p>
+        </div>
+
+        {/* Filtres catégories */}
+        <div className="flex flex-wrap justify-center gap-3 mb-12">
+          {CATEGORIES.map(cat => (
+            <button
+              key={cat.key}
+              onClick={() => setCategorie(cat.key)}
+              className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                categorie === cat.key
+                  ? 'bg-amber-500 text-white shadow-lg shadow-amber-500/30'
+                  : 'bg-white text-stone-600 hover:bg-stone-100 shadow-md'
+              }`}
+            >
+              <i className={`fas ${cat.icon} mr-2`}></i>{cat.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Grille produits */}
+        {produits.length === 0 ? (
+          <div className="text-center py-20 text-stone-400">
+            <i className="fas fa-box-open text-5xl mb-4"></i>
+            <p className="text-lg">Aucun produit dans cette catégorie</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            {produits.map(p => <ProductCard key={p.id} produit={p} />)}
+          </div>
+        )}
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-stone-900 text-stone-400 py-12">
+        <div className="max-w-7xl mx-auto px-6 text-center">
+          <div className="flex items-center justify-center gap-3 mb-4">
+            <Image src="/images/logo-kafart.png" alt="KAF'ART" width={32} height={32} className="rounded-full" />
+            <span className="text-white font-black">KAF&apos;ART KREATION</span>
+          </div>
+          <p className="text-sm">Créations artisanales — La Réunion</p>
+          <p className="text-xs mt-4 text-stone-600">© {new Date().getFullYear()} KAF&apos;ART KREATION. Tous droits réservés.</p>
+        </div>
+      </footer>
+    </>
+  )
 }

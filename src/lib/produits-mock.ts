@@ -1,0 +1,65 @@
+import { Produit } from './types'
+
+export const PRODUITS_MOCK: Produit[] = [
+  {
+    id: '1',
+    nom: 'KAF Original — Noir',
+    description: 'T-shirt KAF\'ART signature, coton bio 180g, coupe regular. Sérigraphie artisanale La Réunion.',
+    prix: 29.90,
+    images: [],
+    categorie: 'classique',
+    couleur: 'Noir',
+    stocks: [
+      { taille: 'XS', stock: 5 }, { taille: 'S', stock: 12 }, { taille: 'M', stock: 20 },
+      { taille: 'L', stock: 15 }, { taille: 'XL', stock: 10 }, { taille: 'XXL', stock: 6 },
+    ],
+    actif: true, mise_en_avant: true,
+    created: new Date().toISOString(), updated: new Date().toISOString(),
+  },
+  {
+    id: '2',
+    nom: 'KAF Original — Blanc',
+    description: 'T-shirt KAF\'ART signature, coton bio 180g, coupe regular. Sérigraphie artisanale La Réunion.',
+    prix: 29.90,
+    images: [],
+    categorie: 'classique',
+    couleur: 'Blanc',
+    stocks: [
+      { taille: 'S', stock: 10 }, { taille: 'M', stock: 18 }, { taille: 'L', stock: 14 },
+      { taille: 'XL', stock: 8 }, { taille: 'XXL', stock: 4 },
+    ],
+    actif: true, mise_en_avant: true,
+    created: new Date().toISOString(), updated: new Date().toISOString(),
+  },
+  {
+    id: '3',
+    nom: 'Volcan — Édition limitée',
+    description: 'Série limitée Piton de la Fournaise. Impression DTG haute définition, coton peigné 200g.',
+    prix: 34.90,
+    images: [],
+    categorie: 'edition-limitee',
+    couleur: 'Rouge lave',
+    stocks: [
+      { taille: 'S', stock: 5 }, { taille: 'M', stock: 8 }, { taille: 'L', stock: 6 },
+      { taille: 'XL', stock: 3 },
+    ],
+    actif: true, mise_en_avant: true,
+    created: new Date().toISOString(), updated: new Date().toISOString(),
+  },
+  {
+    id: '4',
+    nom: 'Flamboyant — Tropical',
+    description: 'Motif flamboyant tropical, coton bio 180g. Couleurs vives, sérigraphie artisanale.',
+    prix: 32.00,
+    images: [],
+    categorie: 'tropical',
+    couleur: 'Vert forêt',
+    stocks: [
+      { taille: 'XS', stock: 3 }, { taille: 'S', stock: 8 }, { taille: 'M', stock: 15 },
+      { taille: 'L', stock: 12 }, { taille: 'XL', stock: 7 }, { taille: 'XXL', stock: 4 },
+      { taille: '3XL', stock: 2 },
+    ],
+    actif: true, mise_en_avant: false,
+    created: new Date().toISOString(), updated: new Date().toISOString(),
+  },
+]
