@@ -88,13 +88,21 @@ export default function HomePage() {
 
       {/* Footer */}
       <footer className="bg-stone-900 text-stone-400 py-12">
-        <div className="max-w-7xl mx-auto px-6 text-center">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <Image src="/images/logo-kafart.png" alt="KAF'ART" width={32} height={32} className="rounded-full" />
-            <span className="text-white font-black">KAF&apos;ART KREATION</span>
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Image src="/images/logo-kafart.png" alt="KAF'ART" width={32} height={32} className="rounded-full" />
+              <div>
+                <span className="text-white font-black">KAF&apos;ART KREATION</span>
+                <p className="text-sm">Créations artisanales — La Réunion</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <Image src="/logo-reunion.png" alt="La Réunion" width={36} height={36} className="opacity-50" />
+              <span className="text-[10px] text-stone-500 font-semibold tracking-wider">C LU KE LA FÉ</span>
+            </div>
           </div>
-          <p className="text-sm">Créations artisanales — La Réunion</p>
-          <p className="text-xs mt-4 text-stone-600">© {new Date().getFullYear()} KAF&apos;ART KREATION. Tous droits réservés.</p>
+          <p className="text-xs mt-6 text-stone-600 text-center">© {new Date().getFullYear()} KAF&apos;ART KREATION. Tous droits réservés.</p>
         </div>
       </footer>
     </>
