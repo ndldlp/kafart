@@ -1,6 +1,6 @@
 'use client'
 
-import { ItemPanier, Produit, TailleEU } from './types'
+import { ItemPanier, Produit, TailleEU, prixEffectif } from './types'
 
 const STORAGE_KEY = 'kafart-panier'
 
@@ -19,15 +19,24 @@ export function setPanier(items: ItemPanier[]) {
   window.dispatchEvent(new Event('panier-update'))
 }
 
-export function ajouterAuPanier(produit: Produit, taille: TailleEU, quantite = 1) {
+export function ajouterAuPanier(produit: Produit, taille: TailleEU, quantite = 1): boolean {
+  const stockDispo = produit.stocks.find(s => s.taille === taille)?.stock ?? 0
+  if (stockDispo <= 0) return false
+
   const items = getPanier()
   const idx = items.findIndex(i => i.produit.id === produit.id && i.taille === taille)
+  const qteActuelle = idx >= 0 ? items[idx].quantite : 0
+  const qteDemandee = qteActuelle + quantite
+
+  if (qteDemandee > stockDispo) return false
+
   if (idx >= 0) {
-    items[idx].quantite += quantite
+    items[idx].quantite = qteDemandee
   } else {
     items.push({ produit, taille, quantite })
   }
   setPanier(items)
+  return true
 }
 
 export function retirerDuPanier(produitId: string, taille: TailleEU) {
@@ -50,7 +59,7 @@ export function viderPanier() {
 }
 
 export function totalPanier(items: ItemPanier[]): number {
-  return items.reduce((t, i) => t + i.produit.prix * i.quantite, 0)
+  return items.reduce((t, i) => t + prixEffectif(i.produit) * i.quantite, 0)
 }
 
 export function nbArticles(items: ItemPanier[]): number {

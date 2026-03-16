@@ -6,19 +6,58 @@ export interface StockTaille {
   stock: number
 }
 
+export interface Gamme {
+  id: string
+  nom: string
+  description?: string
+  ordre: number
+}
+
+export interface Promo {
+  prix_promo: number
+  date_debut: string
+  date_fin: string
+  actif: boolean
+}
+
 export interface Produit {
   id: string
   nom: string
   description: string
   prix: number
+  cout_unitaire: number
+  promo?: Promo
   images: string[]
   categorie: string
+  gamme_id: string
   couleur: string
   stocks: StockTaille[]
   actif: boolean
   mise_en_avant: boolean
   created: string
   updated: string
+}
+
+export function prixEffectif(produit: Produit): number {
+  if (!produit.promo?.actif) return produit.prix
+  const now = new Date()
+  const debut = new Date(produit.promo.date_debut)
+  const fin = new Date(produit.promo.date_fin + 'T23:59:59')
+  if (now >= debut && now <= fin) return produit.promo.prix_promo
+  return produit.prix
+}
+
+export function enPromo(produit: Produit): boolean {
+  return prixEffectif(produit) < produit.prix
+}
+
+export function margeUnitaire(produit: Produit): number {
+  return prixEffectif(produit) - produit.cout_unitaire
+}
+
+export function valorisationStock(produit: Produit): number {
+  const totalStock = produit.stocks.reduce((s, t) => s + t.stock, 0)
+  return totalStock * produit.cout_unitaire
 }
 
 export interface ItemPanier {

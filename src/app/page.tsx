@@ -3,19 +3,12 @@
 import Navbar from '@/components/Navbar'
 import ProductCard from '@/components/ProductCard'
 import Image from 'next/image'
-import { PRODUITS_MOCK } from '@/lib/produits-mock'
+import { PRODUITS_MOCK, GAMMES_MOCK } from '@/lib/produits-mock'
 import { useState } from 'react'
 
-const CATEGORIES = [
-  { key: '', label: 'Tout', icon: 'fa-th' },
-  { key: 'classique', label: 'Classiques', icon: 'fa-star' },
-  { key: 'edition-limitee', label: 'Éditions limitées', icon: 'fa-gem' },
-  { key: 'tropical', label: 'Tropical', icon: 'fa-leaf' },
-]
-
 export default function HomePage() {
-  const [categorie, setCategorie] = useState('')
-  const produits = PRODUITS_MOCK.filter(p => p.actif && (!categorie || p.categorie === categorie))
+  const [gammeFilter, setGammeFilter] = useState('')
+  const produits = PRODUITS_MOCK.filter(p => p.actif && p.stocks.some(s => s.stock > 0) && (!gammeFilter || p.gamme_id === gammeFilter))
 
   return (
     <>
@@ -57,19 +50,25 @@ export default function HomePage() {
           <p className="text-stone-500 mt-2">Trouvez le t-shirt qui vous ressemble</p>
         </div>
 
-        {/* Filtres catégories */}
+        {/* Filtres gammes */}
         <div className="flex flex-wrap justify-center gap-3 mb-12">
-          {CATEGORIES.map(cat => (
+          <button
+            onClick={() => setGammeFilter('')}
+            className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+              gammeFilter === '' ? 'bg-amber-500 text-white shadow-lg shadow-amber-500/30' : 'bg-white text-stone-600 hover:bg-stone-100 shadow-md'
+            }`}
+          >
+            <i className="fas fa-th mr-2"></i>Tout
+          </button>
+          {GAMMES_MOCK.sort((a, b) => a.ordre - b.ordre).map(g => (
             <button
-              key={cat.key}
-              onClick={() => setCategorie(cat.key)}
+              key={g.id}
+              onClick={() => setGammeFilter(g.id)}
               className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
-                categorie === cat.key
-                  ? 'bg-amber-500 text-white shadow-lg shadow-amber-500/30'
-                  : 'bg-white text-stone-600 hover:bg-stone-100 shadow-md'
+                gammeFilter === g.id ? 'bg-amber-500 text-white shadow-lg shadow-amber-500/30' : 'bg-white text-stone-600 hover:bg-stone-100 shadow-md'
               }`}
             >
-              <i className={`fas ${cat.icon} mr-2`}></i>{cat.label}
+              {g.nom}
             </button>
           ))}
         </div>

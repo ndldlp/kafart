@@ -1,4 +1,12 @@
-import { Produit } from './types'
+import { Produit, Gamme } from './types'
+
+export const GAMMES_MOCK: Gamme[] = [
+  { id: 'classique', nom: 'Classique', description: 'La gamme signature KAF\'ART, intemporelle.', ordre: 1 },
+  { id: 'edition-limitee', nom: 'Édition limitée', description: 'Séries numérotées, tirages courts.', ordre: 2 },
+  { id: 'tropical', nom: 'Tropical', description: 'Couleurs vives inspirées de la flore réunionnaise.', ordre: 3 },
+  { id: 'streetwear', nom: 'Streetwear', description: 'Style urbain, coupe oversize.', ordre: 4 },
+  { id: 'collection', nom: 'Collection', description: 'Capsules thématiques saisonnières.', ordre: 5 },
+]
 
 export const PRODUITS_MOCK: Produit[] = [
   {
@@ -6,8 +14,10 @@ export const PRODUITS_MOCK: Produit[] = [
     nom: 'KAF Original — Noir',
     description: 'T-shirt KAF\'ART signature, coton bio 180g, coupe regular. Sérigraphie artisanale La Réunion.',
     prix: 29.90,
+    cout_unitaire: 8.50,
     images: [],
     categorie: 'classique',
+    gamme_id: 'classique',
     couleur: 'Noir',
     stocks: [
       { taille: 'XS', stock: 5 }, { taille: 'S', stock: 12 }, { taille: 'M', stock: 20 },
@@ -21,8 +31,11 @@ export const PRODUITS_MOCK: Produit[] = [
     nom: 'KAF Original — Blanc',
     description: 'T-shirt KAF\'ART signature, coton bio 180g, coupe regular. Sérigraphie artisanale La Réunion.',
     prix: 29.90,
+    cout_unitaire: 8.50,
+    promo: { prix_promo: 24.90, date_debut: '2026-03-01', date_fin: '2026-03-31', actif: true },
     images: [],
     categorie: 'classique',
+    gamme_id: 'classique',
     couleur: 'Blanc',
     stocks: [
       { taille: 'S', stock: 10 }, { taille: 'M', stock: 18 }, { taille: 'L', stock: 14 },
@@ -36,8 +49,10 @@ export const PRODUITS_MOCK: Produit[] = [
     nom: 'Volcan — Édition limitée',
     description: 'Série limitée Piton de la Fournaise. Impression DTG haute définition, coton peigné 200g.',
     prix: 34.90,
+    cout_unitaire: 12.00,
     images: [],
     categorie: 'edition-limitee',
+    gamme_id: 'edition-limitee',
     couleur: 'Rouge lave',
     stocks: [
       { taille: 'S', stock: 5 }, { taille: 'M', stock: 8 }, { taille: 'L', stock: 6 },
@@ -51,8 +66,10 @@ export const PRODUITS_MOCK: Produit[] = [
     nom: 'Flamboyant — Tropical',
     description: 'Motif flamboyant tropical, coton bio 180g. Couleurs vives, sérigraphie artisanale.',
     prix: 32.00,
+    cout_unitaire: 9.80,
     images: [],
     categorie: 'tropical',
+    gamme_id: 'tropical',
     couleur: 'Vert forêt',
     stocks: [
       { taille: 'XS', stock: 3 }, { taille: 'S', stock: 8 }, { taille: 'M', stock: 15 },

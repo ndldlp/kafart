@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react'
 import Navbar from '@/components/Navbar'
 import { getPanier, majQuantite, retirerDuPanier, totalPanier, nbArticles } from '@/lib/panier'
-import { ItemPanier } from '@/lib/types'
+import { PRODUITS_MOCK } from '@/lib/produits-mock'
+import { ItemPanier, prixEffectif, enPromo } from '@/lib/types'
 import Link from 'next/link'
 
 export default function PanierPage() {
@@ -23,7 +24,14 @@ export default function PanierPage() {
   const totalFinal = total + frais
   const count = nbArticles(items)
 
+  const hasStockIssue = items.some(item => {
+    const produitRef = PRODUITS_MOCK.find(p => p.id === item.produit.id)
+    const stockDispo = produitRef?.stocks.find(s => s.taille === item.taille)?.stock ?? 0
+    return item.quantite > stockDispo || stockDispo === 0
+  })
+
   const handleCheckout = async () => {
+    if (hasStockIssue) { alert('Certains articles de votre panier dépassent le stock disponible. Veuillez ajuster les quantités.'); return }
     const res = await fetch('/api/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -31,7 +39,7 @@ export default function PanierPage() {
     })
     const data = await res.json()
     if (data.url) window.location.href = data.url
-    else alert('Erreur lors de la création du paiement.')
+    else alert(data.error || 'Erreur lors de la création du paiement.')
   }
 
   return (
@@ -53,27 +61,51 @@ export default function PanierPage() {
           </div>
         ) : (
           <div className="space-y-4">
-            {items.map((item, idx) => (
-              <div key={`${item.produit.id}-${item.taille}-${idx}`} className="bg-white rounded-2xl shadow-md p-5 flex items-center gap-5">
-                <div className="w-20 h-20 rounded-xl bg-gradient-to-br from-stone-200 to-stone-300 flex items-center justify-center shrink-0">
-                  <i className="fas fa-tshirt text-2xl text-stone-400/60"></i>
+            {items.map((item, idx) => {
+              const produitRef = PRODUITS_MOCK.find(p => p.id === item.produit.id)
+              const stockDispo = produitRef?.stocks.find(s => s.taille === item.taille)?.stock ?? 0
+              const depasseStock = item.quantite > stockDispo
+              return (
+                <div key={`${item.produit.id}-${item.taille}-${idx}`} className={`bg-white rounded-2xl shadow-md p-5 flex items-center gap-5 ${depasseStock ? 'ring-2 ring-red-400' : ''}`}>
+                  <div className="w-20 h-20 rounded-xl bg-gradient-to-br from-stone-200 to-stone-300 flex items-center justify-center shrink-0">
+                    <i className="fas fa-tshirt text-2xl text-stone-400/60"></i>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-bold text-stone-800 truncate">{item.produit.nom}</h3>
+                    <p className="text-sm text-stone-500">Taille {item.taille} — {item.produit.couleur}</p>
+                    <div className="flex items-baseline gap-2 mt-1">
+                      {enPromo(item.produit) ? (
+                        <>
+                          <span className="text-red-600 font-bold">{prixEffectif(item.produit).toFixed(2)} €</span>
+                          <span className="text-xs text-stone-400 line-through">{item.produit.prix.toFixed(2)} €</span>
+                        </>
+                      ) : (
+                        <span className="text-amber-600 font-bold">{item.produit.prix.toFixed(2)} €</span>
+                      )}
+                    </div>
+                    {depasseStock && (
+                      <p className="text-xs text-red-600 font-semibold mt-1">
+                        <i className="fas fa-exclamation-triangle mr-1"></i>
+                        {stockDispo === 0 ? 'Rupture de stock' : `Seulement ${stockDispo} disponible(s)`}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button onClick={() => { majQuantite(item.produit.id, item.taille, item.quantite - 1); setItems(getPanier()) }} className="w-8 h-8 rounded-lg bg-stone-100 hover:bg-stone-200 font-bold text-sm">−</button>
+                    <span className={`w-8 text-center font-bold ${depasseStock ? 'text-red-600' : ''}`}>{item.quantite}</span>
+                    <button
+                      onClick={() => { if (item.quantite < stockDispo) { majQuantite(item.produit.id, item.taille, item.quantite + 1); setItems(getPanier()) } }}
+                      disabled={item.quantite >= stockDispo}
+                      className={`w-8 h-8 rounded-lg font-bold text-sm ${item.quantite >= stockDispo ? 'bg-stone-50 text-stone-300 cursor-not-allowed' : 'bg-stone-100 hover:bg-stone-200'}`}
+                    >+</button>
+                  </div>
+                  <span className="font-bold text-stone-800 w-20 text-right">{(prixEffectif(item.produit) * item.quantite).toFixed(2)} €</span>
+                  <button onClick={() => { retirerDuPanier(item.produit.id, item.taille); setItems(getPanier()) }} className="text-red-400 hover:text-red-600 transition-colors">
+                    <i className="fas fa-trash"></i>
+                  </button>
                 </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-bold text-stone-800 truncate">{item.produit.nom}</h3>
-                  <p className="text-sm text-stone-500">Taille {item.taille} — {item.produit.couleur}</p>
-                  <p className="text-amber-600 font-bold mt-1">{item.produit.prix.toFixed(2)} €</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button onClick={() => { majQuantite(item.produit.id, item.taille, item.quantite - 1); setItems(getPanier()) }} className="w-8 h-8 rounded-lg bg-stone-100 hover:bg-stone-200 font-bold text-sm">−</button>
-                  <span className="w-8 text-center font-bold">{item.quantite}</span>
-                  <button onClick={() => { majQuantite(item.produit.id, item.taille, item.quantite + 1); setItems(getPanier()) }} className="w-8 h-8 rounded-lg bg-stone-100 hover:bg-stone-200 font-bold text-sm">+</button>
-                </div>
-                <span className="font-bold text-stone-800 w-20 text-right">{(item.produit.prix * item.quantite).toFixed(2)} €</span>
-                <button onClick={() => { retirerDuPanier(item.produit.id, item.taille); setItems(getPanier()) }} className="text-red-400 hover:text-red-600 transition-colors">
-                  <i className="fas fa-trash"></i>
-                </button>
-              </div>
-            ))}
+              )
+            })}
 
             {/* Mode livraison */}
             <div className="bg-white rounded-2xl shadow-md p-6 mt-6">
@@ -125,10 +157,18 @@ export default function PanierPage() {
 
               <button
                 onClick={handleCheckout}
-                className="mt-6 w-full py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-lg rounded-2xl shadow-2xl shadow-amber-500/30 hover:shadow-amber-500/50 hover:scale-[1.02] transition-all flex items-center justify-center gap-3"
+                disabled={hasStockIssue}
+                className={`mt-6 w-full py-4 font-bold text-lg rounded-2xl transition-all flex items-center justify-center gap-3 ${
+                  hasStockIssue
+                    ? 'bg-stone-300 text-stone-500 cursor-not-allowed'
+                    : 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-2xl shadow-amber-500/30 hover:shadow-amber-500/50 hover:scale-[1.02]'
+                }`}
               >
-                <i className="fas fa-lock"></i>
-                Payer {totalFinal.toFixed(2)} € par carte
+                {hasStockIssue ? (
+                  <><i className="fas fa-exclamation-triangle"></i>Stock insuffisant — Ajustez votre panier</>
+                ) : (
+                  <><i className="fas fa-lock"></i>Payer {totalFinal.toFixed(2)} € par carte</>
+                )}
               </button>
               <p className="text-center text-xs text-stone-400 mt-3">
                 <i className="fas fa-shield-alt mr-1"></i>Paiement sécurisé par Stripe
